@@ -96,3 +96,21 @@ test("logged-in user can add a review", async () => {
 
     expect(await Review.countDocuments()).toBe(1);
 });
+
+test("listings are paginated, 12 per page", async () => {
+    const owner = await makeUser("owner");
+    await Promise.all(Array.from({ length: 13 }, () => makeListing(owner)));
+    const count = (res) => res.text.split('class="listing-link"').length - 1;
+
+    const first = await request(app).get("/listings").expect(200);
+    const second = await request(app).get("/listings?page=2").expect(200);
+
+    expect(count(first)).toBe(12);
+    expect(count(second)).toBe(1);
+});
+
+test("bad page number falls back to page 1", async () => {
+    await makeListing(await makeUser("owner"));
+    const res = await request(app).get("/listings?page=-5").expect(200);
+    expect(res.text).toContain("Test Villa");
+});

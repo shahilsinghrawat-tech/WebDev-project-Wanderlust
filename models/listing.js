@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 const Review = require("./review.js");
 
+
 const listingSchema = new Schema({
     title: {
         type: String,
@@ -48,5 +49,7 @@ listingSchema.post("findOneAndDelete", async (listing) => {
     }
 });
 
+
+listingSchema.index({ category: 1 }); // category filter tez karne ke liye
 const Listing = mongoose.model("Listing", listingSchema);
 module.exports = Listing;

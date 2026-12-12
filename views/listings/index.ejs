@@ -206,23 +206,37 @@
                             </div>
                         </div>
                     </a>
-                <% } %>
-            <% } %>
+                    <% } %>
+                        <% } %>
     </div>
 
+    <% if (totalPages> 1) { %>
+        <% const base="/listings?" + (q ? "q=" + encodeURIComponent(q) + "&" : "" ) + (currentCategory ? "category=" +
+            encodeURIComponent(currentCategory) + "&" : "" ); %>
+            <nav class="d-flex justify-content-center align-items-center gap-3 my-4">
+                <% if (page> 1) { %>
+                    <a class="btn btn-outline-dark" href="<%= base %>page=<%= page - 1 %>">Previous</a>
+                    <% } %>
+                        <span>Page <%= page %> of <%= totalPages %></span>
+                        <% if (page < totalPages) { %>
+                            <a class="btn btn-outline-dark" href="<%= base %>page=<%= page + 1 %>">Next</a>
+                            <% } %>
+            </nav>
+            <% } %>
 
-    <script>
-        let taxSwitch = document.getElementById("switchCheckDefault");
-        taxSwitch.addEventListener("click", () => {
-            let taxInfo = document.getElementsByClassName("tax-info");
 
-            for (info of taxInfo) {
-                if (info.style.display != "inline") {
-                    info.style.display = "inline";
-                } else {
-                    info.style.display = "none";
-                }
-            }
-        });
+                <script>
+                    let taxSwitch = document.getElementById("switchCheckDefault");
+                    taxSwitch.addEventListener("click", () => {
+                        let taxInfo = document.getElementsByClassName("tax-info");
 
-    </script>
+                        for (info of taxInfo) {
+                            if (info.style.display != "inline") {
+                                info.style.display = "inline";
+                            } else {
+                                info.style.display = "none";
+                            }
+                        }
+                    });
+
+                </script>

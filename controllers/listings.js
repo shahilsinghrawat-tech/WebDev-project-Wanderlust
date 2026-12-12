@@ -4,10 +4,6 @@ const escapeRegex = require("../utils/escapeRegex");
 const ExpressError = require("../utils/ExpressError");
 maptilerClient.config.apiKey = process.env.MAP_TOKEN;
 
-module.exports.index = async (req, res) => {
-    const allListings = await Listing.find({});
-    res.render("listings/index.ejs", { allListings });
-};
 
 module.exports.renderNewForm = (req, res) => {
     res.render("listings/new.ejs");
@@ -123,15 +119,16 @@ module.exports.destroyListing = async (req, res) => {
 };
 
 
+const PER_PAGE = 12;
+
 module.exports.index = async (req, res) => {
     const { category, q } = req.query;
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     let dbQuery = {};
 
     if (category) {
-        dbQuery.category = category;
+        dbQuery.category = String(category);
     }
-
-    // bas abhi filter by location, country, or title
 
     if (q) {
         const safe = escapeRegex(String(q));
@@ -142,11 +139,20 @@ module.exports.index = async (req, res) => {
         };
     }
 
-    const allListings = await Listing.find(dbQuery);
-
+    const [allListings, total] = await Promise.all([
+        Listing.find(dbQuery)
+            .sort({ _id: -1 })               // nayi listing pehle
+            .skip((page - 1) * PER_PAGE)     // pichle pages chhodo
+            .limit(PER_PAGE)
+            .lean(),                         // halke plain objects
+        Listing.countDocuments(dbQuery),
+    ]);
 
     res.render("listings/index.ejs", {
         allListings,
-        currentCategory: category || ""
+        currentCategory: category || "",
+        q: q || "",
+        page,
+        totalPages: Math.ceil(total / PER_PAGE),
     });
 };
