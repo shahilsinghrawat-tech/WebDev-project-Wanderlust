@@ -29,18 +29,6 @@ const userRouter = require("./routes/user.js");
 const dbUrl = process.env.ATLASDB_URL;
 
 
-main()
-    .then(() => {
-        console.log("connected to DB");
-    })
-    .catch((err) => {
-        console.log(err);
-    });
-
-async function main() {
-    await mongoose.connect(dbUrl);
-}
-
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"))
 app.use(express.urlencoded({ extended: true }));
@@ -122,7 +110,14 @@ app.use((err, req, res, next) => {
 });
 
 
-app.listen(8080, () => {
-    console.log("server is running to port 8080");
-});
+if (require.main === module) {
+    mongoose.connect(dbUrl)
+        .then(() => console.log("connected to DB"))
+        .catch((err) => console.log(err));
 
+    const port = process.env.PORT || 8080;
+    app.listen(port, () => console.log(`server is running to port ${port}`));
+}
+
+app.locals.store = store;
+module.exports = app;
