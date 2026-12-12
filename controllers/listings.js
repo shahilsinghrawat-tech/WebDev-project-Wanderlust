@@ -1,5 +1,7 @@
 const Listing = require("../models/listing");
 const maptilerClient = require("@maptiler/client");
+const escapeRegex = require("../utils/escapeRegex");
+const ExpressError = require("../utils/ExpressError");
 maptilerClient.config.apiKey = process.env.MAP_TOKEN;
 
 module.exports.index = async (req, res) => {
@@ -30,6 +32,10 @@ module.exports.showListing = async (req, res) => {
 };
 
 module.exports.createListing = async (req, res, next) => {
+    if (!req.file) {
+        req.flash("error", "Image is required");
+        return res.redirect("/listings/new");
+    }
     const address = `${req.body.listing.location}, ${req.body.listing.country}`;
     const geoData = await maptilerClient.geocoding.forward(address);
     const newListing = new Listing(req.body.listing);
@@ -42,9 +48,9 @@ module.exports.createListing = async (req, res, next) => {
     newListing.owner = req.user._id;
 
     if (geoData && geoData.features && geoData.features.length > 0) {
-        newListing.geometry = geoData.features[0].geometry; 
+        newListing.geometry = geoData.features[0].geometry;
     } else {
-        newListing.geometry = { type: 'Point', coordinates: [0, 0] }; 
+        newListing.geometry = { type: 'Point', coordinates: [0, 0] };
     }
 
     await newListing.save();
@@ -87,22 +93,22 @@ module.exports.updateListing = async (req, res) => {
     } else {
         req.body.listing.geometry = { type: 'Point', coordinates: [0, 0] };
     }
-    
+
     let listing = await Listing.findByIdAndUpdate(
-        id, 
+        id,
         { ...req.body.listing },
         { new: true }
     );
 
     console.log("Updated Listing:", listing);
 
-    if(typeof req.file !== "undefined") {
+    if (typeof req.file !== "undefined") {
         let url = req.file.path;
         let filename = req.file.filename;
         listing.image = { url, filename };
         await listing.save();
     }
-    
+
 
     req.flash("success", "Listing Updated");
     res.redirect(`/listings/${id}`);
@@ -116,15 +122,6 @@ module.exports.destroyListing = async (req, res) => {
     res.redirect("/listings");
 };
 
-module.exports.index = async (req, res) => {
-    const { category } = req.query;
-    let dbQuery = {};
-    if (category) {
-        dbQuery.category = category;
-    }
-    const allListings = await Listing.find(dbQuery);
-    res.render("listings/index.ejs", { allListings });
-};
 
 module.exports.index = async (req, res) => {
     const { category, q } = req.query;
@@ -137,21 +134,19 @@ module.exports.index = async (req, res) => {
     // bas abhi filter by location, country, or title
 
     if (q) {
+        const safe = escapeRegex(String(q));
         dbQuery = {
-            $or: [
-                // $options: "i" makes the search case-insensitive!
-                { location: { $regex: q, $options: "i" } },
-                { country: { $regex: q, $options: "i" } },
-                { title: { $regex: q, $options: "i" } }
-            ]
+            $or: ["location", "country", "title"].map((field) => ({
+                [field]: { $regex: safe, $options: "i" },
+            })),
         };
     }
 
     const allListings = await Listing.find(dbQuery);
-    
 
-    res.render("listings/index.ejs", { 
-        allListings, 
-        currentCategory: category || "" 
+
+    res.render("listings/index.ejs", {
+        allListings,
+        currentCategory: category || ""
     });
 };

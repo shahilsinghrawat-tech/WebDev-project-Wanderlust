@@ -1,4 +1,4 @@
-if (process.env.NODE_ENV !== "prodution") {
+if (process.env.NODE_ENV !== "production") {
     require('dotenv').config({
         quiet: true
     });
