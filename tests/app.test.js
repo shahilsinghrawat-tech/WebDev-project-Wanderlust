@@ -114,3 +114,16 @@ test("bad page number falls back to page 1", async () => {
     const res = await request(app).get("/listings?page=-5").expect(200);
     expect(res.text).toContain("Test Villa");
 });
+
+test("owner cannot review own listing", async () => {
+    const listing = await makeListing(await makeUser("owner"));
+    const agent = await loginAs("owner");
+
+    await agent
+        .post(`/listings/${listing._id}/reviews`)
+        .type("form")
+        .send({ review: { rating: 5, comment: "My place is great" } })
+        .expect(302);
+
+    expect(await Review.countDocuments()).toBe(0);
+});
