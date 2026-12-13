@@ -1,0 +1,22 @@
+<div class="col-8 offset-2 mt-4">
+    <hr>
+    <h4>Book your stay</h4>
+    <% if (!currUser) { %>
+        <p><a href="/login">Log in</a> to book this place.</p>
+    <% } else { %>
+        <% const minDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()); %>
+        <form method="POST" action="/listings/<%= listing._id %>/bookings" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="checkIn" class="form-label">Check-in</label>
+                <input type="date" id="checkIn" name="booking[checkIn]" class="form-control" min="<%= minDate %>" required>
+            </div>
+            <div class="col-md-4">
+                <label for="checkOut" class="form-label">Check-out</label>
+                <input type="date" id="checkOut" name="booking[checkOut]" class="form-control" min="<%= minDate %>" required>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-danger w-100">Book now</button>
+            </div>
+        </form>
+    <% } %>
+</div>

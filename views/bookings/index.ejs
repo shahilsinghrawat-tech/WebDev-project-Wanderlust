@@ -1,0 +1,26 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="col-md-8 offset-md-2 mt-4">
+    <h3>My Bookings</h3>
+
+    <% if (!bookings.length) { %>
+        <p>No bookings yet. <a href="/listings">Explore places</a></p>
+    <% } %>
+
+    <% for (const booking of bookings) { %>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title"><%= booking.listing ? booking.listing.title : "Listing removed" %></h5>
+                <p class="card-text">
+                    <%= booking.checkIn %> to <%= booking.checkOut %> (<%= booking.nights %> nights)<br>
+                    Total: &#8377; <%= booking.totalPrice.toLocaleString("en-IN") %>
+                </p>
+                <% if (booking.checkIn >= today) { %>
+                    <form method="POST" action="/bookings/<%= booking._id %>?_method=DELETE">
+                        <button class="btn btn-sm btn-outline-danger">Cancel booking</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    <% } %>
+</div>

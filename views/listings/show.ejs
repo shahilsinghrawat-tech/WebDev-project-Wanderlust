@@ -123,19 +123,23 @@
                                 <% } %>
                 </div>
 
-                <div class="col-8 offset-2 mb-3">
-                    <hr>
-                    <h3>Where you'll be</h3>
-                    <div id="map" style="height: 400px; width: 100%; border-radius: 10px;"></div>
-                </div>
+                <% if (!currUser || !listing.owner || !listing.owner._id.equals(currUser._id)) { %>
+                    <%- include("../includes/bookingForm.ejs") %>
+                        <% } %>
 
-                <script>
-                    const mapToken = "<%= process.env.MAP_TOKEN %>";
-                    const coordinates = <%- JSON.stringify(listing.geometry.coordinates) %>;
-                    const titleStr = "<%= listing.title %>";
-                    const locationStr = "<%= listing.location %>";
-                </script>
+                            <div class="col-8 offset-2 mb-3">
+                                <hr>
+                                <h3>Where you'll be</h3>
+                                <div id="map" style="height: 400px; width: 100%; border-radius: 10px;"></div>
+                            </div>
 
-                <script src="/js/map.js"></script>
+                            <script>
+                                const mapToken = "<%= process.env.MAP_TOKEN %>";
+                                const coordinates = <%- JSON.stringify(listing.geometry.coordinates) %>;
+                                const titleStr = "<%= listing.title %>";
+                                const locationStr = "<%= listing.location %>";
+                            </script>
+
+                            <script src="/js/map.js"></script>
 
     </div>

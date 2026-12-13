@@ -1,3 +1,5 @@
+const Booking = require("../models/booking");
+const { today } = require("../utils/dates");
 const Listing = require("../models/listing");
 const maptilerClient = require("@maptiler/client");
 const buildListingQuery = require("../utils/buildListingQuery");
@@ -112,6 +114,11 @@ module.exports.updateListing = async (req, res) => {
 
 module.exports.destroyListing = async (req, res) => {
     let { id } = req.params;
+    // aane wali bookings ho to delete mat karo
+    if (await Booking.exists({ listing: id, checkOut: { $gt: today() } })) {
+        req.flash("error", "This listing has upcoming bookings");
+        return res.redirect(`/listings/${id}`);
+    }
     let deletedListing = await Listing.findByIdAndDelete(id);
     console.log(deletedListing);
     req.flash("success", "Listing Deleted!");
