@@ -1,143 +1,41 @@
-Wanderlust – Full-Stack Travel Listing Platform
+# Wanderlust: Travel Listing and Booking Platform
 
-Wanderlust is a full-stack web application inspired by Airbnb that allows users to discover, create, and manage travel property listings. Users can securely register, upload property images, leave reviews, and explore accommodations through an intuitive interface.
+**Live demo:** https://webdev-project-wanderlust.onrender.com
 
-Live Demo: **https://webdev-project-wanderlust.onrender.com**
+## Features
+- Listings with image upload, maps, search, category filters and pagination
+- Booking with date validation, cancellation and no double-booking
+- Reviews, session authentication and owner-only access control
+- Read-only JSON API
 
-	
-✨ Features
-🔐 User Authentication (Sign Up, Login & Logout)
-🏡 Create, Edit & Delete Property Listings
-📷 Image Upload using Cloudinary
-⭐ Review & Rating System
-🛡️ Authorization (Only owners can edit/delete their listings)
-📍 Interactive Maps for Property Locations
-💬 Flash Messages & Form Validation
-🔍 Basic Search Functionality
-🏷️ Category Filters
-☁️ MongoDB Atlas Cloud Database
-🚀 Deployed on Render
+## Tech stack
+Node.js, Express, MongoDB, Mongoose, EJS, Bootstrap, Passport.js,
+Cloudinary, MapTiler, Jest, Supertest, GitHub Actions
 
-Tech Stack
-Frontend
-HTML5
-CSS3
-Bootstrap 5
-EJS (Embedded JavaScript Templates)
+## How double-booking is prevented
+Each booked night is stored as its own record with a unique index on
+`(listing, date)`. If two users book the same night at once, the database
+accepts only one.
 
-Backend
-Node.js
-Express.js
-Database
-MongoDB Atlas
-Mongoose
+## API
+| Endpoint | Description |
+|---|---|
+| `GET /api/listings?page=1&limit=12&q=goa&category=Rooms` | Paginated list |
+| `GET /api/listings/:id` | Single listing with reviews |
 
-Authentication
-Passport.js
-Passport Local
-Express Session
+## Performance
+Local test, 100 listings, autocannon with 50 connections, `/listings`:
 
-Cloud Services
-Cloudinary (Image Storage)
-Mapbox / MapTiler (Maps & Geocoding)
+| | Before pagination | After |
+|---|---|---|
+| Requests/sec | 37.5 | 48.8 |
+| Response size | ~103 KB | ~22 KB |
 
-Other Packages
-Multer
-Joi
-Method Override
-Connect Flash
-Connect Mongo
-Dotenv
-
-📂 Project Structure
-Wanderlust
-│
-├── controllers/
-├── models/
-├── routes/
-├── middleware/
-├── views/
-├── public/
-├── utils/
-├── init/
-├── cloudConfig.js
-├── schema.js
-├── app.js
-├── package.json
-└── README.md
-
-⚙️ Installation
-
-Clone the repository
-
-git clone https://github.com/shahilsinghrawat-tech/WebDev-project-Wanderlust.git
-
-Go to the project directory
-
-cd WebDev-project-Wanderlust
-
-Install dependencies
-
+## Run locally
+```bash
 npm install
-
-Create a .env file and add:
-
-ATLASDB_URL=your_mongodb_connection_string
-
-SECRET=your_session_secret
-
-CLOUD_NAME=your_cloudinary_cloud_name
-CLOUD_API_KEY=your_cloudinary_api_key
-CLOUD_API_SECRET=your_cloudinary_api_secret
-
-MAP_TOKEN=your_mapbox_or_maptiler_token
-
-Run the application
-
-nodemon app.js
-
-Visit
-
-http://localhost:3000
-
-leware
-Server-side Validation using Joi
-🚀 Deployment
-Frontend & Backend: Render
-Database: MongoDB Atlas
-Image Storage: Cloudinary
-
-Live Application
-
-👉 https://webdev-project-wanderlust.onrender.com
-
-🎯 Future Improvements
-❤️ Wishlist
-📅 Booking System
-💳 Online Payments
-👤 User Profiles
-📧 Email Notifications
-🌐 Google OAuth Login
-
-* What I Learned**
-
-Through this project I gained practical experience with:
-
-Building RESTful APIs
-MVC Architecture
-Authentication & Authorization
-MongoDB Atlas Integration
-Image Uploads using Cloudinary
-Express Sessions
-Deployment on Render
-Environment Variables
-Error Handling & Validation
-Full-Stack Project Structure
-
-👨‍💻 Author
-Shahil Singh Rawat
-
-GitHub: https://github.com/shahilsinghrawat-tech
-Live Project: https://webdev-project-wanderlust.onrender.com
-
-If you like this project, consider giving it a ⭐ Star on GitHub. It motivates me to build more projects!
+node app.js      # http://localhost:8080
+npm test
+```
+`.env` needs: `ATLASDB_URL`, `SECRET`, `CLOUD_NAME`, `CLOUD_API_KEY`,
+`CLOUD_API_SECRET`, `MAP_TOKEN`
