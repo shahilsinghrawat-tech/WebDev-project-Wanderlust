@@ -51,7 +51,7 @@
 
                 <div class="col-8 offset-2 mt-4">
 
-                    <% if(currUser) { %>
+                    <% if(currUser && !(listing.owner && listing.owner._id.equals(currUser._id))) { %>
                         <hr>
                         <h4>Leave a Review</h4>
                         <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate
