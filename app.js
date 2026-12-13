@@ -67,7 +67,8 @@ const sessionOptions = {
 //     res.send("Hi, I am root");
 // });
 
-
+// public read-only API ko session nahi chahiye
+app.use("/api/listings", require("./routes/api/listings"));
 app.use(session(sessionOptions));
 app.use(flash());
 

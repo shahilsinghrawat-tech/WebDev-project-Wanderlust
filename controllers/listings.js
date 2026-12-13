@@ -1,6 +1,6 @@
 const Listing = require("../models/listing");
 const maptilerClient = require("@maptiler/client");
-const escapeRegex = require("../utils/escapeRegex");
+const buildListingQuery = require("../utils/buildListingQuery");
 const ExpressError = require("../utils/ExpressError");
 maptilerClient.config.apiKey = process.env.MAP_TOKEN;
 
@@ -124,20 +124,7 @@ const PER_PAGE = 12;
 module.exports.index = async (req, res) => {
     const { category, q } = req.query;
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
-    let dbQuery = {};
-
-    if (category) {
-        dbQuery.category = String(category);
-    }
-
-    if (q) {
-        const safe = escapeRegex(String(q));
-        dbQuery = {
-            $or: ["location", "country", "title"].map((field) => ({
-                [field]: { $regex: safe, $options: "i" },
-            })),
-        };
-    }
+    const dbQuery = buildListingQuery(req.query);
 
     const [allListings, total] = await Promise.all([
         Listing.find(dbQuery)
